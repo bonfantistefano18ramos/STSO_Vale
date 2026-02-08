@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>100% Pure Chemistry</title>
+    <style>
+        :root {
+            --bb-green: #1f4724;
+            --bb-light: #369457;
+            --meth-blue: #00d4ff;
+            --reaction-purple: #a020f0;
+        }
+
+        body {
+            margin: 0; background-color: #000; color: white;
+            font-family: 'Courier New', Courier, monospace;
+            display: flex; justify-content: center; align-items: center;
+            height: 100vh; overflow: hidden; text-align: center;
+        }
+
+        .hidden { display: none !important; }
+        .flex-center { display: flex; flex-direction: column; align-items: center; }
+
+        /* INTRO & FIAMME */
+        .quote { font-size: 1.8rem; color: var(--bb-light); font-weight: bold; z-index: 5; }
+        .flame { position: absolute; bottom: -20px; width: 3px; background: #ffcc00; opacity: 0.8; animation: rise 1.5s infinite; }
+        @keyframes rise { 0% { transform: translateY(0) scaleX(1); } 100% { transform: translateY(-200px) scaleX(4); opacity: 0; } }
+
+        /* MATRACCIO */
+        .flask-wrapper { position: relative; width: 150px; height: 200px; margin-bottom: 30px; cursor: pointer; }
+        .erlenmeyer-body {
+            width: 150px; height: 130px; background: rgba(255,255,255,0.1);
+            clip-path: polygon(35% 0%, 65% 0%, 100% 100%, 0% 100%);
+            position: absolute; bottom: 0; border: 2px solid rgba(255,255,255,0.2);
+        }
+        .erlenmeyer-neck {
+            width: 45px; height: 70px; background: rgba(255,255,255,0.1);
+            position: absolute; top: 0; left: 52.5px; border: 2px solid rgba(255,255,255,0.2); border-bottom: none;
+        }
+        #liquid-fill {
+            position: absolute; bottom: 0; width: 150px; height: 0%;
+            background: linear-gradient(transparent, var(--reaction-purple));
+            clip-path: polygon(35% 0%, 65% 0%, 100% 100%, 0% 100%);
+            transition: height 0.1s; box-shadow: 0 0 20px var(--reaction-purple);
+        }
+        .smoke {
+            position: absolute; top: -10px; left: 65px; width: 20px; height: 20px;
+            background: rgba(255,255,255,0.2); filter: blur(10px);
+            border-radius: 50%; animation: smoke-rise 2s infinite; opacity: 0;
+        }
+        @keyframes smoke-rise { 0% { transform: translateY(0) scale(1); opacity: 0; } 100% { transform: translateY(-100px) scale(3); opacity: 0; } }
+        .bubble { position: absolute; background: rgba(255,255,255,0.5); border-radius: 50%; animation: bubble-up 0.8s forwards; }
+        @keyframes bubble-up { 0% { bottom: 0; opacity: 0; } 100% { bottom: 120px; opacity: 0; } }
+
+        /* CRISTALLO */
+        #crystal-block {
+            width: 180px; height: 180px; background: var(--meth-blue);
+            clip-path: polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%);
+            box-shadow: 0 0 40px var(--meth-blue); cursor: pointer; position: relative;
+        }
+        .crack { position: absolute; background: white; width: 2px; height: 50px; opacity: 0.8; pointer-events: none; }
+        .shard { position: absolute; width: 25px; height: 25px; background: var(--meth-blue); clip-path: polygon(50% 0%, 100% 100%, 0% 100%); pointer-events: none; }
+
+        /* TESTER PUREZZA */
+        .tester-ui {
+            width: 320px; height: 250px; background: #0a0a0a; border: 2px solid #333;
+            border-radius: 5px; padding: 20px; color: #0f0; text-align: left;
+            box-shadow: 0 0 20px var(--bb-light); font-size: 0.8rem; position: relative;
+        }
+        .scan-line { width: 100%; height: 2px; background: #0f0; box-shadow: 0 0 10px #0f0; position: absolute; left:0; top: 0; animation: scan 1.5s infinite linear; }
+        @keyframes scan { 0% { top: 0; } 100% { top: 100%; } }
+        
+        #purity-value { font-size: 2.8rem; font-weight: bold; margin-top: 15px; text-align: center; color: #0f0; }
+        #amore-fade { font-size: 2.5rem; color: #fff; text-shadow: 0 0 15px var(--meth-blue); opacity: 0; transition: opacity 1.5s; margin-top: 10px; text-align: center; font-weight: bold; }
+
+        /* PROPOSTA */
+        .card { background: #0b0e14; padding: 30px; border-radius: 20px; border: 2px solid var(--bb-green); max-width: 420px; width: 90%; }
+        .element-box { display: inline-block; background: var(--bb-green); padding: 8px; border: 2px solid #369457; font-weight: bold; font-size: 2rem; border-radius: 5px; }
+        button { background-color: var(--bb-green); color: white; padding: 15px 40px; border: 1px solid var(--bb-light); border-radius: 5px; font-weight: bold; cursor: pointer; }
+        #no { background-color: #333; margin-left: 20px; border: 1px solid #555; }
+    </style>
+</head>
+<body>
+
+    <div id="phase-intro" class="flex-center">
+        <div class="quote">“Dicono sia tutto una questione di chimica”</div>
+        <div id="flame-cont"></div>
+    </div>
+
+    <div id="phase-jesse" class="hidden flex-center"></div>
+
+    <div id="phase-sigla" class="hidden">
+        <div><span class="element-box">St</span> efi</div>
+        <div style="margin: 10px; color: var(--bb-light); font-size: 1.5rem;">&</div>
+        <div><span class="element-box">So</span> fi</div>
+    </div>
+
+    <div id="step-synthesis" class="hidden flex-center">
+        <div class="flask-wrapper" id="flask-trigger">
+            <div id="smoke-box"></div>
+            <div class="erlenmeyer-neck"></div>
+            <div class="erlenmeyer-body">
+                <div id="liquid-fill"></div>
+                <div id="bubble-container"></div>
+            </div>
+        </div>
+        <p style="color: var(--bb-light); font-weight: bold;">TIENI PREMUTO PER REAGIRE</p>
+    </div>
+
+    <div id="step-shatter" class="hidden flex-center">
+        <div id="crystal-block"></div>
+        <p style="color: var(--meth-blue); font-weight: bold; margin-top: 25px;">CLICCA PER SPEZZARE</p>
+    </div>
+
+    <div id="step-tester" class="hidden flex-center">
+        <div class="tester-ui">
+            <div class="scan-line"></div>
+            <div id="test-logs">> ANALYZING BONDS...<br>> PURITY LEVEL:</div>
+            <div id="purity-value"></div>
+            <div id="amore-fade">AMORE</div>
+        </div>
+    </div>
+
+    <div id="phase-thinking" class="hidden flex-center">
+        <h2 style="color: var(--bb-light); font-size: 1.6rem; padding: 20px;">Pensi che tutto ciò sia per provarci con te per caso?</h2>
+    </div>
+
+    <div id="phase-gotme" class="hidden flex-center">
+        <div id="walt-gif-container"></div>
+    </div>
+
+    <div id="phase-proposta" class="hidden card">
+        <h2 style="color: white; margin-bottom: 20px;">Vuoi essere la mia Valentina?</h2>
+        <div style="display: flex; justify-content: center; align-items: center;">
+            <button id="si" onclick="celebrate()">SÌ!</button>
+            <button id="no" onclick="triggerHector()">NO</button>
+        </div>
+    </div>
+
+    <div id="phase-hector" class="hidden flex-center">
+        <img src="https://media.giphy.com/media/d3MMcCKoCmPN9yve/giphy.gif" style="width: 250px;">
+        <p style="color: red; font-weight: bold;">DING DING DING!</p>
+    </div>
+
+    <div id="phase-success" class="hidden flex-center">
+        <h1 style="font-size: 2.2rem;">You're goddamn right.</h1>
+        <p style="color: var(--meth-blue); font-size: 1.5rem;">100% AMORE</p>
+        <img src="https://media.giphy.com/media/3oFzmkkwfOGlzZ0gxi/giphy.gif" style="width: 80%; border-radius: 15px;">
+    </div>
+
+    <script>
+        // Setup fiamme
+        const fCont = document.getElementById('flame-cont');
+        for(let i=0; i<20; i++) {
+            let f = document.createElement('div'); f.className='flame';
+            f.style.left = Math.random()*100+'%'; fCont.appendChild(f);
+        }
+
+        function show(id) {
+            document.querySelectorAll('body > div').forEach(div => div.classList.add('hidden'));
+            document.getElementById(id).classList.remove('hidden');
+        }
+
+        // Timeline
+        setTimeout(() => {
+            const jBox = document.getElementById('phase-jesse');
+            jBox.innerHTML = '<img src="https://media.giphy.com/media/QC7UQbxq89MnL9r6AN/giphy.gif" style="width: 280px;">';
+            show('phase-jesse');
+            setTimeout(() => {
+                jBox.innerHTML = ""; show('phase-sigla');
+                setTimeout(() => { show('step-synthesis'); }, 2500);
+            }, 2300);
+        }, 3000);
+
+        // Fase 1
+        let holding = false; let p1 = 0;
+        const fillSynth = () => {
+            if(holding && p1 < 100) {
+                p1 += 1.5; document.getElementById('liquid-fill').style.height = p1 + '%';
+                if(Math.random() > 0.7) {
+                    const b = document.createElement('div'); b.className = 'bubble';
+                    b.style.width = Math.random()*6+3+'px'; b.style.left = Math.random()*120+15+'px';
+                    document.getElementById('bubble-container').appendChild(b);
+                    setTimeout(() => b.remove(), 800);
+                }
+                if(Math.random() > 0.8) {
+                    const s = document.createElement('div'); s.className = 'smoke';
+                    document.getElementById('smoke-box').appendChild(s);
+                    setTimeout(() => s.remove(), 2000);
+                }
+                if(p1 >= 100) { holding = false; setTimeout(() => show('step-shatter'), 800); }
+                else requestAnimationFrame(fillSynth);
+            }
+        };
+        const trigger = document.getElementById('flask-trigger');
+        trigger.addEventListener('mousedown', () => { holding = true; fillSynth(); });
+        trigger.addEventListener('touchstart', (e) => { e.preventDefault(); holding = true; fillSynth(); });
+
+        // Fase 2
+        let clicks = 0;
+        const crystal = document.getElementById('crystal-block');
+        crystal.addEventListener('click', (e) => {
+            clicks++;
+            const crack = document.createElement('div'); crack.className = 'crack';
+            crack.style.left = e.offsetX + 'px'; crack.style.top = e.offsetY + 'px';
+            crack.style.transform = `rotate(${Math.
